@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="XAU Analyst" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#070809" />
+  <title>XAU/USD Command Centre</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600;700;900&display=swap');
+
+    :root {
+      --bg: #070809;
+      --surface: #0e1014;
+      --panel: #13161c;
+      --border: #1c2030;
+      --border-bright: #2a3050;
+      --gold: #e8b84b;
+      --gold-dim: #6b4e14;
+      --gold-glow: #e8b84b30;
+      --green: #1db954;
+      --red: #e5373a;
+      --text: #d8dde8;
+      --muted: #5a6480;
+      --muted-bright: #8090b0;
+      --mono: 'Share Tech Mono', monospace;
+      --sans: 'Barlow', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--bg);
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--sans);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .page {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 0 60px;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-left { display: flex; flex-direction: column; }
+
+    .topbar-pair {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 3px;
+    }
+
+    .topbar-sub {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 10px;
+    }
+
+    .live-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 2s infinite;
+    }
+
+    .live-text {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 2px;
+      color: var(--green);
+    }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* ── SECTION HEADERS ── */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px 8px;
+    }
+
+    .sec-icon { font-size: 14px; }
+
+    .sec-title {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--muted);
+      text-transform: uppercase;
+      flex: 1;
+    }
+
+    .sec-badge {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 1px;
+      color: var(--gold);
+      background: var(--gold-glow);
+      border: 1px solid var(--gold-dim);
+      border-radius: 3px;
+      padding: 2px 7px;
+    }
+
+    /* ── TRADINGVIEW CHART ── */
+    .chart-wrap {
+      margin: 0 16px 4px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .chart-wrap iframe {
+      display: block;
+      width: 100%;
+      height: 300px;
+      border: none;
+    }
+
+    .chart-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chart-footer-text {
+      font-family: var(--mono);
+      font-size: 8px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .chart-open-btn {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 1px;
+      color: var(--gold);
+      background: none;
+      border: 1px solid var(--gold-dim);
+      border-radius: 4px;
+      padding: 4px 10px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    /* ── SENTIMENT WIDGET ── */
+    .sentiment-wrap {
+      margin: 0 16px 4px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .sentiment-wrap iframe {
+      display: block;
+      width: 100%;
+      height: 120px;
+      border: none;
+      background: transparent;
+    }
+
+    /* ── ANALYSE BUTTON ── */
+    .analyse-wrap {
+      padding: 4px 16px 0;
+    }
+
+    .analyse-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 16px 18px;
+      background: linear-gradient(135deg, #1e1800 0%, #0d0b00 100%);
+      border: 1px solid var(--gold-dim);
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 0 24px var(--gold-glow);
+      transition: transform 0.15s, box-shadow 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .analyse-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--gold-glow), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .analyse-btn:active { transform: scale(0.98); }
+    .analyse-btn:active::after { opacity: 1; }
+
+    .analyse-icon { font-size: 26px; flex-shrink: 0; }
+
+    .analyse-info { flex: 1; }
+
+    .analyse-label {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 2px;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .analyse-sub {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .analyse-arrow {
+      font-size: 18px;
+      color: var(--gold-dim);
+    }
+
+    /* ── QUICK LINKS GRID ── */
+    .links-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 0 16px;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 13px 13px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.15s;
+    }
+
+    .link-card:active {
+      background: #1a1d26;
+      border-color: var(--border-bright);
+    }
+
+    .link-card-icon { font-size: 20px; }
+
+    .link-card-name {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.5px;
+      line-height: 1.3;
+    }
+
+    .link-card-desc {
+      font-family: var(--mono);
+      font-size: 8px;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+      line-height: 1.5;
+    }
+
+    .link-card-tag {
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 1px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      margin-top: 2px;
+    }
+
+    .tag-live { background: #1db95420; color: var(--green); border: 1px solid #1db95440; }
+    .tag-news { background: #e8b84b15; color: var(--gold); border: 1px solid var(--gold-dim); }
+    .tag-data { background: #4a90d920; color: #4a90d9; border: 1px solid #4a90d940; }
+
+    /* ── PROMPT COPY BOX ── */
+    .prompt-box {
+      margin: 0 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .prompt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .prompt-head-text {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .prompt-copy-btn {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 1px;
+      color: var(--gold);
+      background: none;
+      border: 1px solid var(--gold-dim);
+      border-radius: 4px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .prompt-body {
+      padding: 12px 13px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted-bright);
+      line-height: 1.7;
+    }
+
+    .prompt-highlight { color: var(--gold); }
+
+    /* ── STEPS ── */
+    .steps-wrap {
+      margin: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+
+    .step-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+      flex-shrink: 0;
+      width: 18px;
+      padding-top: 1px;
+    }
+
+    .step-text {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted-bright);
+      line-height: 1.6;
+    }
+
+    .step-text strong { color: var(--text); }
+
+    /* ── FOOTER ── */
+    .footer {
+      margin: 24px 16px 0;
+      padding: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .footer-text {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 1px;
+      color: var(--muted);
+      line-height: 2;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 16px 0;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-pair">XAU/USD</span>
+      <span class="topbar-sub">GOLD COMMAND CENTRE</span>
+    </div>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      <span class="live-text">LIVE DATA</span>
+    </div>
+  </div>
+
+  <!-- TRADINGVIEW CHART -->
+  <div class="sec-head">
+    <span class="sec-icon">📊</span>
+    <span class="sec-title">Live Chart</span>
+    <span class="sec-badge">TRADINGVIEW</span>
+  </div>
+
+  <div class="chart-wrap">
+    <iframe
+      src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_chart&symbol=OANDA%3AXAUUSD&interval=60&hidesidetoolbar=1&hidetoptoolbar=0&symboledit=0&saveimage=0&toolbarbg=0e1014&studies=[]&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&showpopupbutton=0&studies_overrides={}&overrides={%22paneProperties.background%22%3A%220e1014%22%2C%22paneProperties.vertGridProperties.color%22%3A%221c2030%22%2C%22paneProperties.horzGridProperties.color%22%3A%221c2030%22%2C%22symbolWatermarkProperties.transparency%22%3A90%2C%22scalesProperties.textColor%22%3A%225a6480%22}&enabled_features=[]&disabled_features=[move_logo_to_main_pane]&locale=en&utm_source=bookmark&utm_medium=widget"
+      allowtransparency="true"
+      scrolling="no"
+      allowfullscreen
+    ></iframe>
+    <div class="chart-footer">
+      <span class="chart-footer-text">1H • XAUUSD • OANDA</span>
+      <a class="chart-open-btn" href="https://www.tradingview.com/chart/?symbol=OANDA:XAUUSD&interval=60" target="_blank" rel="noopener">
+        OPEN FULL CHART ›
+      </a>
+    </div>
+  </div>
+
+  <!-- MYFXBOOK SENTIMENT -->
+  <div class="sec-head" style="margin-top:10px;">
+    <span class="sec-icon">⚖️</span>
+    <span class="sec-title">Retail Sentiment</span>
+    <span class="sec-badge">MYFXBOOK</span>
+  </div>
+
+  <div class="sentiment-wrap">
+    <iframe
+      src="https://widgets.myfxbook.com/widgets/outlook.html?type=1&symbols=XAUUSD&bg=0e1014&colors=1db954,e5373a"
+      scrolling="no"
+      allowtransparency="true"
+    ></iframe>
+    <div class="chart-footer">
+      <span class="chart-footer-text">LONG / SHORT POSITIONING</span>
+      <a class="chart-open-btn" href="https://www.myfxbook.com/community/outlook/XAUUSD" target="_blank" rel="noopener">
+        FULL DATA ›
+      </a>
+    </div>
+  </div>
+
+  <!-- RUN ANALYSIS -->
+  <div class="sec-head" style="margin-top:10px;">
+    <span class="sec-icon">🤖</span>
+    <span class="sec-title">AI Analysis</span>
+    <span class="sec-badge">CLAUDE AI</span>
+  </div>
+
+  <div class="analyse-wrap">
+    <a class="analyse-btn"
+      href="https://claude.ai/new?q=Run+XAUUSD+analysis.+Current+price%3A+%5BENTER+PRICE%5D.+Use+the+9-component+system+with+45%2C000+Monte+Carlo+simulations.+Account+balance+%24490%2C+1%3A100+leverage%2C+1%25+risk."
+      target="_blank" rel="noopener">
+      <span class="analyse-icon">📈</span>
+      <div class="analyse-info">
+        <span class="analyse-label">RUN ANALYSIS</span>
+        <span class="analyse-sub">Opens Claude → prompt pre-filled → replace [PRICE]</span>
+      </div>
+      <span class="analyse-arrow">›</span>
+    </a>
+  </div>
+
+  <!-- PROMPT COPY -->
+  <div class="sec-head" style="margin-top:14px;">
+    <span class="sec-icon">📋</span>
+    <span class="sec-title">Copy Prompt</span>
+  </div>
+
+  <div class="prompt-box">
+    <div class="prompt-head">
+      <span class="prompt-head-text">PASTE INTO CLAUDE AI</span>
+      <button class="prompt-copy-btn" id="copy-btn" onclick="copyPrompt()">COPY</button>
+    </div>
+    <div class="prompt-body">
+      Run XAUUSD analysis. Current price: <span class="prompt-highlight">[ENTER PRICE]</span>.
+      Use the 9-component system with 45,000 Monte Carlo simulations.
+      Account balance $490, 1:100 leverage, 1% risk.
+    </div>
+  </div>
+
+  <!-- QUICK LINKS -->
+  <div class="sec-head" style="margin-top:14px;">
+    <span class="sec-icon">🔗</span>
+    <span class="sec-title">Quick Links</span>
+  </div>
+
+  <div class="links-grid">
+
+    <a class="link-card"
+      href="https://www.forexfactory.com/calendar?day=today&impacts[]=3&currencies[]=USD&currencies[]=XAU"
+      target="_blank" rel="noopener">
+      <span class="link-card-icon">🗓</span>
+      <span class="link-card-name">Forex Factory</span>
+      <span class="link-card-desc">High-impact USD & Gold events today</span>
+      <span class="link-card-tag tag-news">HIGH IMPACT</span>
+    </a>
+
+    <a class="link-card"
+      href="https://www.investing.com/currencies/xau-usd"
+      target="_blank" rel="noopener">
+      <span class="link-card-icon">💹</span>
+      <span class="link-card-name">Investing.com</span>
+      <span class="link-card-desc">Gold price, news & analysis</span>
+      <span class="link-card-tag tag-live">LIVE PRICE</span>
+    </a>
+
+    <a class="link-card"
+      href="https://www.tradingview.com/chart/?symbol=OANDA:XAUUSD&interval=240"
+      target="_blank" rel="noopener">
+      <span class="link-card-icon">📉</span>
+      <span class="link-card-name">4H Chart</span>
+      <span class="link-card-desc">TradingView 4-hour structure view</span>
+      <span class="link-card-tag tag-live">TRADINGVIEW</span>
+    </a>
+
+    <a class="link-card"
+      href="https://www.tradingview.com/chart/?symbol=OANDA:XAUUSD&interval=1D"
+      target="_blank" rel="noopener">
+      <span class="link-card-icon">📆</span>
+      <span class="link-card-name">Daily Chart</span>
+      <span class="link-card-desc">TradingView daily trend view</span>
+      <span class="link-card-tag tag-live">TRADINGVIEW</span>
+    </a>
+
+    <a class="link-card"
+      href="https://www.myfxbook.com/community/outlook/XAUUSD"
+      target="_blank" rel="noopener">
+      <span class="link-card-icon">⚖️</span>
+      <span class="link-card-name">Myfxbook</span>
+      <span class="link-card-desc">Full retail positioning & sentiment</span>
+      <span class="link-card-tag tag-data">SENTIMENT</span>
+    </a>
+
+    <a class="link-card"
+      href="https://www.investing.com/economic-calendar/"
+      target="_blank" rel="noopener">
+      <span class="link-card-icon">📰</span>
+      <span class="link-card-name">Econ Calendar</span>
+      <span class="link-card-desc">Investing.com economic events</span>
+      <span class="link-card-tag tag-news">CALENDAR</span>
+    </a>
+
+  </div>
+
+  <!-- HOW TO USE -->
+  <div class="sec-head" style="margin-top:14px;">
+    <span class="sec-icon">⚡</span>
+    <span class="sec-title">Workflow</span>
+  </div>
+
+  <div class="steps-wrap">
+    <div class="step-row">
+      <span class="step-num">1.</span>
+      <span class="step-text">Check <strong>live chart</strong> above — note current price & 1H trend</span>
+    </div>
+    <div class="step-row">
+      <span class="step-num">2.</span>
+      <span class="step-text">Check <strong>sentiment widget</strong> — note long/short ratio</span>
+    </div>
+    <div class="step-row">
+      <span class="step-num">3.</span>
+      <span class="step-text">Tap <strong>Forex Factory</strong> — confirm no high-impact news in next 2 hours</span>
+    </div>
+    <div class="step-row">
+      <span class="step-num">4.</span>
+      <span class="step-text">Tap <strong>Run Analysis</strong> — replace [ENTER PRICE] with current price → send</span>
+    </div>
+    <div class="step-row">
+      <span class="step-num">5.</span>
+      <span class="step-text">Wait for Claude's 9-component result — only trade if <strong>≥65% MC accuracy</strong></span>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-text">
+      XAU/USD COMMAND CENTRE<br />
+      FOR EDUCATIONAL PURPOSES ONLY<br />
+      NOT FINANCIAL ADVICE — TRADING INVOLVES RISK
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function copyPrompt() {
+    const text = "Run XAUUSD analysis. Current price: [ENTER PRICE]. Use the 9-component system with 45,000 Monte Carlo simulations. Account balance $490, 1:100 leverage, 1% risk.";
+    const btn = document.getElementById('copy-btn');
+
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = "COPIED ✓";
+      btn.style.color = '#1db954';
+      btn.style.borderColor = '#1db954';
+      setTimeout(() => {
+        btn.textContent = "COPY";
+        btn.style.color = '';
+        btn.style.borderColor = '';
+      }, 2500);
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = "COPIED ✓";
+      setTimeout(() => { btn.textContent = "COPY"; }, 2500);
+    });
+  }
+</script>
+
+</body>
+</html>
